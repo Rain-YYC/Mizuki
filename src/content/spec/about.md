@@ -1,6 +1,5 @@
 
-This website is built with the **Astro** framework using the [Mizuki](https://github.com/LyraVoid/Mizuki) theme.
-
+这里就是我，我就是我自己
 
 ## 🌟 我是谁
 
@@ -32,9 +31,6 @@ This website is built with the **Astro** framework using the [Mizuki](https://gi
    - DJI OSMO ACTION4 
    - DJI MIC MINI2
 - **代表作** - 无*哈哈哈哈哈哈*
-- **Diary/Moments Page** - Share life moments like social media posts
-- **Archive Page** - Organized timeline view of all posts
-- **About Page** - Customizable personal introduction (this page!)
 
 ### 🛠 啥笔二刺螈一个
 - **Enhanced Code Blocks** - Powered by [Expressive Code](https://expressive-code.com/)
