@@ -18,6 +18,7 @@ import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 
+import { syncImages } from "./scripts/sync-images.mjs";
 import { siteConfig } from "./src/config.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
@@ -120,6 +121,18 @@ export default defineConfig({
 			preprocess: vitePreprocess(),
 		}),
 		sitemap(),
+		{
+			name: "rainwheat-image-cdn",
+			hooks: {
+				"astro:build:done": ({ dir }) =>
+					syncImages({
+						dir,
+						site: siteConfig.siteURL,
+						upload:
+							process.env.npm_lifecycle_event === "upload-images",
+					}),
+			},
+		},
 		mdx(),
 	],
 	markdown: {

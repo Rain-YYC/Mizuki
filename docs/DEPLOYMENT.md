@@ -36,6 +36,18 @@ export default defineConfig({
 
 详见 [内容分离完整指南](./CONTENT_SEPARATION.md)
 
+### 博客图片 CDN
+
+日常执行 `pnpm dev`、`pnpm build` 或 `pnpm exec astro build` 不会上传图片，也不需要图床令牌。构建时根据 `image-cdn.json` 将已同步的图片替换为 `https://img.11452333.xyz/file/rainwheat/` 直链。新图或内容已变的本地文件如果没有匹配的图床地址，仍使用站内地址。
+
+**手动更新图床**：
+
+1. 在 Git 忽略的本地 `.env` 中设置 `IMGBED_TOKEN`（仅需图床上传权限）。不要使用 `PUBLIC_` 前缀，也不要把令牌写入仓库或工作流。
+2. 添加并引用图片。抖音日记仍会在 `pnpm build` 时尝试同步，若要先拉取最新图文，可执行 `pnpm update-diary`。保留 `public/images/diary/douyin/` 中的 WebP 和日记数据里的站内路径，用于增量同步和未上传时的展示。
+3. 执行 `pnpm run upload-images`。这会单独构建 Astro 页面，按内容去重并上传引用到的新图片，更新 `image-cdn.json`，不会拉取新日记。检查日志中的未替换数量，失败时可重新执行。提交清单和对应的源文件，部署时即可复用直链。
+
+只镜像允许的 HTTPS 图片来源。其他可信主机可在本地通过 `IMGBED_REMOTE_HOSTS` 配置，多个用英文逗号分隔。不要使用含临时令牌的私有链接。手动上传时会检查 QQ 头像，其他地址不变的外链可用 `IMGBED_REFRESH=1` 重新读取。
+
 ---
 
 ## 📦 GitHub Pages 部署

@@ -12,6 +12,7 @@
 		"check": "astro check",
 		"update-anime": "node scripts/update-anime.mjs",
 		"update-diary": "node scripts/update-diary.mjs",
+		"upload-images": "astro build",
 		"update-bangumi": "node scripts/update-bangumi.mjs",
 		"update-bilibili": "node scripts/update-bilibili.mjs",
 		"build": "node scripts/update-anime.mjs && node scripts/update-diary.mjs --optional && astro build && pagefind --site dist && node scripts/compress-fonts.js",
