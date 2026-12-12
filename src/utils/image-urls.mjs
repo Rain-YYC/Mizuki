@@ -14,7 +14,20 @@ export function mapImages(text, resolve) {
 	});
 }
 
-// SVG 站标使用稳定版本，隔离首次上传前已缓存的同路径 404。
-export function cdnUrl(path) {
-	return path && origin + path + (path.endsWith(".svg") ? "?v=1" : "");
+// 本地图片按文件路径去重，不把查询参数写进公开清单；外链保留原始查询参数。
+export function imageKey(src, siteOrigin) {
+	const key =
+		siteOrigin && src.startsWith(siteOrigin + "/")
+			? src.slice(siteOrigin.length)
+			: src;
+	return key.startsWith("/") ? key.split(/[?#]/, 1)[0] : key;
+}
+
+// SVG 站标使用稳定版本隔离已缓存的 404；保留指向具体图形的片段标识符。
+export function cdnUrl(path, src = "") {
+	if (!path) {
+		return;
+	}
+	const fragment = src.includes("#") ? src.slice(src.indexOf("#")) : "";
+	return origin + path + (path.endsWith(".svg") ? "?v=1" : "") + fragment;
 }

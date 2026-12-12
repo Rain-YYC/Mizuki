@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { defineMiddleware } from "astro:middleware";
 
-import { cdnUrl, mapImages } from "./utils/image-urls.mjs";
+import { cdnUrl, imageKey, mapImages } from "./utils/image-urls.mjs";
 
 // 开发预览只复用已有的直链。新图片及 Astro 的 /_image 动态尺寸仍可在本地即时预览。
 // 正式构建必须等 Astro 生成所有尺寸后再同步，不能提前用旧清单覆盖原地址。
@@ -25,7 +25,7 @@ export const onRequest = defineMiddleware(async (_, next) => {
 		throw error;
 	}
 	const html = mapImages(await response.text(), (src) =>
-		cdnUrl(manifest[src]),
+		cdnUrl(manifest[imageKey(src)], src),
 	);
 	const headers = new Headers(response.headers);
 	headers.delete("content-length");

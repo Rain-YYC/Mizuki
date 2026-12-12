@@ -1,10 +1,16 @@
 import { createHash } from "node:crypto";
 import { readFile, readdir, rename, writeFile } from "node:fs/promises";
-import { extname, join } from "node:path";
+import { extname, join, relative } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
-import { cdnUrl, folder, mapImages, origin } from "../src/utils/image-urls.mjs";
+import {
+	cdnUrl,
+	folder,
+	imageKey,
+	mapImages,
+	origin,
+} from "../src/utils/image-urls.mjs";
 
 const types = {
 	webp: "image/webp",
@@ -111,19 +117,23 @@ export async function syncImages({
 	site,
 	root = process.cwd(),
 	upload = false,
+	localOnly = false,
 	env = process.env,
 }) {
 	const out = dir instanceof URL ? fileURLToPath(dir) : dir;
 	const manifest = join(root, "image-cdn.json");
 	const previous = await optionalFile(manifest, "{}\n");
 	const cache = JSON.parse(previous);
-	// 普通构建只读清单，即使本机或 CI 配了令牌也不访问图床。
-	const settings = upload
-		? { ...parseEnv(await optionalFile(join(root, ".env"), "")), ...env }
-		: {};
-	const token = settings.IMGBED_TOKEN?.trim();
-	if (upload && !token)
-		throw Error("手动上传图片需要在本地设置 IMGBED_TOKEN");
+	// 只有手动镜像外链时读取 .env；Actions 上传仅使用该步骤注入的密钥。
+	const settings =
+		upload && !localOnly
+			? {
+					...parseEnv(await optionalFile(join(root, ".env"), "")),
+					...env,
+				}
+			: env;
+	const token = upload ? settings.IMGBED_TOKEN?.trim() : undefined;
+	if (upload && !token) throw Error("上传图片需要设置 IMGBED_TOKEN");
 	const hosts = new Set([
 		"rainimg.236668.xyz",
 		"imgcdn.236668.xyz",
@@ -135,9 +145,15 @@ export async function syncImages({
 			.filter(Boolean),
 	]);
 	const siteOrigin = new URL(site).origin;
-	const files = (await readdir(out, { recursive: true })).map((file) =>
-		file.replaceAll("\\", "/"),
-	);
+	// 只接受构建目录内的普通文件，不跟随指向其他位置的符号链接。
+	const files = (await readdir(out, { recursive: true, withFileTypes: true }))
+		.filter((entry) => entry.isFile())
+		.map((entry) =>
+			relative(out, join(entry.parentPath, entry.name)).replaceAll(
+				"\\",
+				"/",
+			),
+		);
 	const local = new Set(
 		files
 			.filter((file) =>
@@ -147,26 +163,25 @@ export async function syncImages({
 	);
 	const documents = files.filter((file) => /\.(html|xml|css)$/.test(file));
 	const sources = new Map();
-	const keyOf = (src) =>
-		src.startsWith(siteOrigin + "/") ? src.slice(siteOrigin.length) : src;
+
 	for (const file of documents) {
 		const text = await readFile(join(out, file), "utf8");
 		mapImages(text, (src) => {
-			const key = keyOf(src);
+			const key = imageKey(src, siteOrigin);
 			if (sources.has(key)) return;
 			if (key.startsWith("/")) {
 				// 以构建产物清单为边界，不扫描源码、草稿或未引用的相册。
 				let path;
 				try {
-					path = decodeURIComponent(key.split(/[?#]/)[0]);
+					path = decodeURIComponent(key);
 				} catch {
 					return;
 				}
 				if (local.has(path)) sources.set(key, path);
 			} else {
 				// 已镜像的自定义外链也可离线替换，无需在部署环境重复配置来源白名单。
-				if (!token && Object.hasOwn(cache, key)) {
-					sources.set(key, null);
+				if (localOnly || !token) {
+					if (Object.hasOwn(cache, key)) sources.set(key, null);
 					return;
 				}
 				if (!URL.canParse(key)) return;
@@ -199,11 +214,10 @@ export async function syncImages({
 		const refresh =
 			settings.IMGBED_REFRESH === "1" ||
 			key.startsWith("https://q1.qlogo.cn/");
-		if (!path && old && (!token || !refresh)) {
-			ready.set(key, old);
+		if (!path && (localOnly || !token || (old && !refresh))) {
+			if (old) ready.set(key, old);
 			continue;
 		}
-		if (!path && !token) continue;
 		try {
 			const { bytes, ext } = path
 				? {
@@ -243,10 +257,9 @@ export async function syncImages({
 	for (const file of documents) {
 		const target = join(out, file);
 		const text = await readFile(target, "utf8");
-		const result = mapImages(text, (src) => {
-			const path = ready.get(keyOf(src));
-			return cdnUrl(path);
-		});
+		const result = mapImages(text, (src) =>
+			cdnUrl(ready.get(imageKey(src, siteOrigin)), src),
+		);
 		if (result !== text) await writeFile(target, result);
 	}
 	stats.fallback = sources.size - ready.size;

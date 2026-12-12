@@ -40,6 +40,15 @@ export default defineConfig({
 
 日常执行 `pnpm dev`、`pnpm build` 或 `pnpm exec astro build` 不会上传图片，也不需要图床令牌。构建时根据 `image-cdn.json` 将已同步的图片替换为 `https://img.11452333.xyz/file/rainwheat/` 直链。新图或内容已变的本地文件如果没有匹配的图床地址，仍使用站内地址。
 
+**GitHub Actions 自动上传（推荐）**
+
+1. 在要实际构建的仓库启用 Actions。在 Settings → Secrets and variables → Actions 中添加仓库密钥 `IMGBED_TOKEN`（只需图床上传权限）。fork 和上游分别配置，Vercel 不需要这个令牌。
+2. 推送到 `master`，或在 Actions → Mizuki CI & Image CDN → Run workflow 选择 `master`。PR 只做检查和普通构建，不执行图床上传或回写。
+3. 构建完成后，上传步骤扫描 `dist` 的 HTML、CSS 和 XML，只上传页面引用的本地静态图片（含日记 WebP、图标和 Astro 生成的各尺寸封面）。按文件内容去重，不抓取外链、不上传未使用的文件、视频、字体或站点脚本。
+4. 脚本替换构建产物中的图片地址。仅当映射变化时，独立任务才以机器人身份向 `master` 提交 `image-cdn.json`。Vercel 等平台从该提交重新构建后使用新直链。原图、文章和日记数据不会被机器人修改。
+
+未配置密钥则提示并跳过；上传失败会让该次同步失败，不提交半成品，可在 Actions 中重试。若分支保护禁止机器人直接推送，请下载本次运行的 `image-cdn` 构件，审核后以 PR 合入映射。工作流不会强推。
+
 **手动更新图床**：
 
 1. 在 Git 忽略的本地 `.env` 中设置 `IMGBED_TOKEN`（仅需图床上传权限）。不要使用 `PUBLIC_` 前缀，也不要把令牌写入仓库或工作流。
@@ -132,13 +141,14 @@ export default defineConfig({
 
 ### 工作流说明
 
-项目包含三个工作流:
+与构建、图片和部署相关的工作流：
 
 | 工作流 | 触发条件 | 功能 |
 |--------|---------|------|
 | `build.yml` | Push/PR 到 main | CI 测试，检查构建 |
 | `deploy.yml` | Push 到 main | 构建并部署到 pages 分支 |
-| `format.yml` | Push/PR | 代码格式和质量检查 |
+| `CI.yml` | Push/PR 到 master、手动 | 检查和构建；仅 master 推送或手动执行同步图片 |
+| `lint.yml` | Push/PR 到 master、手动 | 代码质量和类型检查 |
 
 ---
 
