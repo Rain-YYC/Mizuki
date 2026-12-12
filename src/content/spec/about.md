@@ -46,7 +46,3 @@
 - **GitHub Cards** - Embed repository cards with `::github{repo="user/repo"}`
 - **Syntax Highlighting** - Advanced code highlighting with line numbers
 - **Copy Code Buttons** - Easy code copying functionality
-
----
-
-*Built with ❤️ using Astro and inspired by modern web design principles.*

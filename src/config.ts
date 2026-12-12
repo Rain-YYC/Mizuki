@@ -447,8 +447,8 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/avatar.webp", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
-	name: "Rain.Wheat",
+	avatar: "https://q1.qlogo.cn/g?b=qq&nk=3592929414&s=640", // QQ 头像直链
+	name: "Rain雨燕",
 	bio: "愿此行，终抵群星",
 	typewriter: {
 		enable: true, // 启用个人简介打字机效果
@@ -466,9 +466,9 @@ export const profileConfig: ProfileConfig = {
 			url: "https://github.com/Rain-YYC",
 		},
 		{
-			name: "Discord",
-			icon: "fa7-brands:discord",
-			url: "",
+			name: "抖音",
+			icon: "fa7-brands:tiktok",
+			url: "https://www.douyin.com/user/MS4wLjABAAAARll-T20KXsTcXTygXYUFNvRfd2E3lNO__Y-Zatno3wlINlUoulK3I5lr7cdfrGqg",
 		},
 	],
 };
@@ -544,11 +544,12 @@ export const shareConfig: ShareConfig = {
 
 export const announcementConfig: AnnouncementConfig = {
 	title: "", // 公告标题，填空使用i18n字符串Key.announcement
-	content: "散啦散啦，嘛都莫有", // 公告内容
+	content:
+		"我在 B 站开箱硬件、测快充，在抖音晒星轨和日常。上学时更新慢，得空就来写两笔！",
 	closable: true, // 允许用户关闭公告
 	link: {
 		enable: true, // 启用链接
-		text: "深入", // 链接文本
+		text: "关于我", // 链接文本
 		url: "/about/", // 链接 URL
 		external: false, // 内部链接
 	},
