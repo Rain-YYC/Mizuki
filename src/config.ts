@@ -23,6 +23,8 @@ import { LinkPreset } from "./types/config";
 // 定义站点语言
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 const SITE_TIMEZONE = 8; //设置你的网站时区 from -12 to 12 default in UTC+8
+const SITE_ICON = "/favicon/wheat.svg";
+
 export const siteConfig: SiteConfig = {
 	title: "Rain.Wheat",
 	subtitle: "One website",
@@ -56,10 +58,8 @@ export const siteConfig: SiteConfig = {
 		mode: "text-icon",
 		// 顶栏标题文本
 		text: "小麦子",
-		// 顶栏标题图标路径，默认使用 public/assets/home/home.webp
-		icon: "assets/home/home.webp",
-		// 网站Logo图片路径
-		logo: "assets/home/default-logo.webp",
+		icon: SITE_ICON,
+		logo: SITE_ICON,
 	},
 
 	// 页面自动缩放配置
@@ -228,14 +228,7 @@ export const siteConfig: SiteConfig = {
 	},
 	showCoverInContent: true, // 在文章内容页显示文章封面
 	generateOgImages: false, // 启用生成OpenGraph图片功能,注意开启后要渲染很长时间，不建议本地调试的时候开启
-	favicon: [
-		// 留空以使用默认 favicon
-		// {
-		//   src: '/favicon/icon.png',    // 图标文件路径
-		//   theme: 'light',              // 可选，指定主题 'light' | 'dark'
-		//   sizes: '32x32',              // 可选，图标大小
-		// }
-	],
+	favicon: [{ src: SITE_ICON, sizes: "any" }],
 
 	// 字体配置
 	font: {
