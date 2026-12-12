@@ -157,7 +157,7 @@ export const siteConfig: SiteConfig = {
 				"https://rainimg.236668.xyz/file/imgbanner/1777748763574_151.webp",
 			], // 桌面横幅图片
 			mobile: [
-				"https://cfimgbed-cncdn.236668.xyz/file/1772041474495.webp",
+				"https://imgcdn.236668.xyz/file/1772041474495.webp",
 				"https://rainimg.236668.xyz/file/1777749747897_050.webp",
 				"https://rainimg.236668.xyz/file/1777749742752_019.webp",
 				"https://rainimg.236668.xyz/file/1777749740618_004.webp",
@@ -191,13 +191,8 @@ export const siteConfig: SiteConfig = {
 			enable: true, // 在主页显示自定义文本
 			title: "小麦君の小屋", // 主页横幅主标题
 
-			subtitle: [
-				"愿此行，终抵群星",
-				"欲买桂花同载酒，终不似，少年游",
-				"逸一时，误一世，逸久逸久罢已凌",
-				"原神，启动！",
-				"生命因何而沉睡，因为总有一天，我们会从梦中醒来",
-			],
+			hitokotoApi: "https://hitokotov1.api.236668.xyz/?max_length=30", // SEN API 一言
+			subtitle: "愿此行，终抵群星", // 未启用一言或首次请求失败时显示
 			typewriter: {
 				enable: true, // 启用副标题打字机效果
 
