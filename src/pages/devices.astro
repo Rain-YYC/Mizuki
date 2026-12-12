@@ -15,8 +15,14 @@ if (!siteConfig.featurePages.devices) {
 }
 
 // 设备数据
-const devices = devicesData;
-const brands = Object.keys(devices);
+const allDevices = Object.values(devicesData).flat();
+const filters = [
+	{ value: "all", label: i18n(I18nKey.friendsFilterAll) },
+	...Object.keys(devicesData).map((brand) => ({
+		value: brand,
+		label: brand,
+	})),
+];
 const viewDetailsText = i18n(I18nKey.devicesViewDetails);
 ---
 
@@ -45,14 +51,16 @@ const viewDetailsText = i18n(I18nKey.devicesViewDetails);
 			<div class="mb-6">
 				<div class="filter-container flex flex-wrap gap-2">
 					{
-						brands.map((brand, index) => (
+						filters.map(({ value, label }) => (
 							<button
-								data-brand={brand}
+								data-brand={value}
+								aria-controls="devices-container"
+								aria-pressed={value === "all"}
 								class={`filter-tag px-6 py-2.5 rounded-lg font-medium transition-all ${
-									index === 0 ? "active" : ""
+									value === "all" ? "active" : ""
 								}`}
 							>
-								{brand}
+								{label}
 							</button>
 						))
 					}
@@ -65,14 +73,13 @@ const viewDetailsText = i18n(I18nKey.devicesViewDetails);
 				class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
 			>
 				{
-					brands.length > 0 &&
-						devices[brands[0]].map((device, index) => (
-							<DeviceCard
-								device={device}
-								index={index}
-								viewDetailsText={viewDetailsText}
-							/>
-						))
+					allDevices.map((device, index) => (
+						<DeviceCard
+							device={device}
+							index={Math.min(index, 4)}
+							viewDetailsText={viewDetailsText}
+						/>
+					))
 				}
 			</div>
 
@@ -81,7 +88,7 @@ const viewDetailsText = i18n(I18nKey.devicesViewDetails);
 				is:inline
 				id="devices-data"
 				type="application/json"
-				set:html={JSON.stringify(devices)}
+				set:html={JSON.stringify(devicesData)}
 			/>
 			<script
 				is:inline

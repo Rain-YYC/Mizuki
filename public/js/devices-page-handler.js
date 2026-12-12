@@ -31,11 +31,11 @@
 
 	function createDeviceCardHTML(device, index, viewDetailsText) {
 		const imgSection =
-			'<div class="relative p-6 pb-0"><div class="flex justify-center items-center h-48 bg-gradient-to-br from-[var(--card-bg)] to-[var(--btn-regular-bg)] rounded-lg overflow-hidden relative"><div class="absolute inset-0 bg-[var(--primary)]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div><img src="' +
+			'<div class="relative p-6 pb-0"><div class="flex justify-center items-center h-48 bg-white rounded-lg overflow-hidden relative"><img src="' +
 			escapeHtml(device.image) +
 			'" alt="' +
 			escapeHtml(device.name) +
-			'" class="w-auto h-full max-h-full object-contain group-hover:scale-110 transition-all duration-500 drop-shadow-md relative z-10" loading="lazy"></div></div>';
+			'" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" loading="lazy"></div></div>';
 
 		const infoSection =
 			'<div class="p-6 pt-4 relative z-10"><div class="flex items-start justify-between mb-3"><h3 class="text-lg font-bold text-black/90 dark:text-white/90 group-hover:text-[var(--primary)] transition-colors duration-300">' +
@@ -83,19 +83,25 @@
 		brandTabs.forEach((tab) => {
 			const clickHandler = () => {
 				const brand = tab.dataset.brand;
-				if (!brand) {
+				if (!brand || tab.classList.contains("active")) {
 					return;
 				}
 
-				brandTabs.forEach((item) => item.classList.remove("active"));
-				tab.classList.add("active");
+				brandTabs.forEach((item) => {
+					const active = item === tab;
+					item.classList.toggle("active", active);
+					item.setAttribute("aria-pressed", String(active));
+				});
 
-				const brandDevices = devicesData[brand] || [];
+				const brandDevices =
+					brand === "all"
+						? Object.values(devicesData).flat()
+						: devicesData[brand] || [];
 				devicesContainer.innerHTML = brandDevices
 					.map((device, index) =>
 						createDeviceCardHTML(
 							device,
-							index,
+							Math.min(index, 4),
 							i18nData.viewDetails || "",
 						),
 					)
