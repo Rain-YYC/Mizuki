@@ -1,47 +1,28 @@
-// 日记数据配置
-// 用于管理日记页面的数据
+import posts from "./douyin-diary.json";
 
 export interface DiaryItem {
-	id: number;
+	id: string; // 抖音作品 ID 不能转为 JS number
 	content: string;
 	date: string;
 	images?: string[];
-	location?: string;
-	mood?: string;
+	video?: { width: number; height: number };
 	tags?: string[];
 }
 
-// 示例日记数据
-const diaryData: DiaryItem[] = [
-	{
-		id: 1,
-		content:
-			"The falling speed of cherry blossoms is five centimeters per second!",
-		date: "2025-01-15T10:30:00Z",
-		images: ["/images/diary/sakura.jpg", "/images/diary/1.webp"],
-	},
-];
+const diaryData: DiaryItem[] = posts;
 
-// 获取日记列表（按时间倒序）
-export const getDiaryList = (limit?: number) => {
-	const sortedData = [...diaryData].sort(
-		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-	);
-
-	if (limit && limit > 0) {
-		return sortedData.slice(0, limit);
-	}
-
-	return sortedData;
-};
-
-// 获取所有标签
-export const getAllTags = () => {
-	const tags = new Set<string>();
-	diaryData.forEach((item) => {
-		if (item.tags) {
-			item.tags.forEach((tag) => tags.add(tag));
-		}
+export function getDiaryList(limit = 30): DiaryItem[] {
+	return diaryData.slice(0, limit).map((post) => {
+		// 只把末尾的话题移到卡片的标签区，保留正文中的换行和 # 字符。
+		const topics = post.content.match(/(?:\s*#[^#\s]+)+$/u)?.[0];
+		const title = topics
+			? post.content.slice(0, -topics.length).trim()
+			: post.content;
+		if (!topics || !title) return post;
+		return {
+			...post,
+			content: title,
+			tags: topics.match(/#[^#\s]+/gu) ?? [],
+		};
 	});
-	return Array.from(tags).sort();
-};
+}

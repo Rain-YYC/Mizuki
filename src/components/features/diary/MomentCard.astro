@@ -4,8 +4,18 @@ import { Icon } from "astro-icon/components";
 import { formatRelativeTime } from "../../../utils/timeFormat";
 import type { MomentCardProps } from "./types";
 
-const { moment, index, minutesAgo, hoursAgo, daysAgo } =
+const { moment, minutesAgo, hoursAgo, daysAgo } =
 	Astro.props as MomentCardProps;
+const format = moment.video ? "video" : "note";
+const original = `https://www.douyin.com/${format}/${moment.id}`;
+const portrait = moment.video && moment.video.width < moment.video.height;
+// 窄容器默认会启用固定尺寸竖屏播放器；横屏需显式选用横版布局。
+const playerMode = portrait ? "mobile&width=100vw&height=100vh" : "pc";
+const postedAt = new Date(moment.date).toLocaleString("zh-CN", {
+	timeZone: "Asia/Shanghai",
+	dateStyle: "long",
+	timeStyle: "short",
+});
 
 const relativeTime = formatRelativeTime(
 	moment.date,
@@ -17,17 +27,38 @@ const relativeTime = formatRelativeTime(
 
 <div
 	class="moment-card group relative bg-transparent rounded-xl border border-black/10 dark:border-white/10 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
-	data-tags={moment.tags?.join(",") || ""}
+	data-format={format}
 >
 	<div class="p-5">
 		<!-- Content -->
 		<p
-			class="text-sm md:text-base text-black/90 dark:text-white/90 leading-relaxed mb-3"
+			class="text-sm md:text-base text-black/90 dark:text-white/90 leading-relaxed mb-3 whitespace-pre-line break-words"
 		>
 			{moment.content}
 		</p>
 
-		<!-- Images -->
+		{
+			moment.video && (
+				<div
+					class:list={[
+						"diary-video relative overflow-hidden rounded-lg mb-3 bg-black",
+						{ portrait },
+					]}
+					style={`--ratio: ${moment.video.width / moment.video.height}`}
+				>
+					<iframe
+						class="absolute inset-0 w-full h-full border-0"
+						src={`https://open.douyin.com/player/video?vid=${moment.id}&autoplay=0&mode=${playerMode}`}
+						title={moment.content || "抖音视频"}
+						loading="lazy"
+						allow="fullscreen; picture-in-picture"
+						allowfullscreen
+					/>
+				</div>
+			)
+		}
+
+		<!-- 图文只渲染照片，不加载播放器或背景音乐。 -->
 		{
 			moment.images && moment.images.length > 0 && (
 				<div
@@ -42,14 +73,15 @@ const relativeTime = formatRelativeTime(
 					{moment.images.map((image, imgIndex) => (
 						<div class="relative rounded-lg overflow-hidden aspect-square cursor-pointer">
 							<a
-								href="javascript:void(0)"
+								href={image}
 								data-src={image}
-								data-fancybox={`diary-${index}-${imgIndex}`}
+								data-fancybox={`diary-${moment.id}`}
+								data-no-swup
 								class="block w-full h-full"
 							>
 								<img
 									src={image}
-									alt="diary moment image"
+									alt={`${moment.content || "图文"} · 照片 ${imgIndex + 1}`}
 									class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
 									loading="lazy"
 									decoding="async"
@@ -86,29 +118,20 @@ const relativeTime = formatRelativeTime(
 					name="material-symbols:schedule"
 					class="text-xs w-3.5 h-3.5"
 				/>
-				<time datetime={moment.date}>{relativeTime}</time>
+				<time datetime={moment.date} title={postedAt}
+					>{relativeTime}</time
+				>
 			</div>
 
-			<div class="flex items-center gap-3">
-				{
-					moment.location && (
-						<span class="flex items-center gap-1">
-							<Icon
-								name="material-symbols:location-on"
-								class="text-xs w-3.5 h-3.5"
-							/>
-							{moment.location}
-						</span>
-					)
-				}
-				{
-					moment.mood && (
-						<span class="flex items-center gap-1">
-							{moment.mood}
-						</span>
-					)
-				}
-			</div>
+			<a
+				href={original}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="flex items-center gap-1.5 hover:text-[var(--primary)]"
+			>
+				<Icon name="fa7-brands:tiktok" class="w-3.5 h-3.5" />
+				抖音原帖
+			</a>
 		</div>
 	</div>
 
@@ -127,6 +150,22 @@ const relativeTime = formatRelativeTime(
 
 	.moment-card.filtered-out {
 		display: none;
+	}
+
+	.diary-video {
+		/* 横版底栏 35px，额外 1px 避免 iframe 取整时出现滚动条。 */
+		box-sizing: content-box;
+		width: min(100%, 700px);
+		aspect-ratio: 16 / 9;
+		padding-bottom: 36px;
+		margin-inline: auto;
+	}
+
+	.diary-video.portrait {
+		width: min(100%, 420px, 62vh * var(--ratio));
+		aspect-ratio: var(--ratio);
+		/* 竖版的播放控制和跳转栏各占 48px。 */
+		padding-bottom: 96px;
 	}
 
 	@keyframes fadeInUp {
@@ -198,9 +237,9 @@ const relativeTime = formatRelativeTime(
 		grid-row: span 2;
 	}
 
-	/* 4+ images: auto-fit grid with max-width */
+	/* 图集在手机上排两列，桌面上排四列。 */
 	.diary-images-grid {
-		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		max-width: 600px;
 	}
 
@@ -215,7 +254,7 @@ const relativeTime = formatRelativeTime(
 			max-width: 560px;
 		}
 		.diary-images-grid {
-			grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 			max-width: 700px;
 		}
 	}
