@@ -41,6 +41,10 @@ const {
 	showWave = siteConfig.banner.waves?.enable ?? true,
 } = Astro.props;
 
+const hitokotoApi = Astro.props.overlaySubtitle === undefined
+	? siteConfig.banner.homeText?.hitokotoApi
+	: undefined;
+
 // 标准化图片数组
 const normalizeToArray = (images: string | string[]): string[] =>
 	Array.isArray(images) ? images : [images];
@@ -603,13 +607,14 @@ const hasBannerLink = !!siteConfig.banner.credit.url;
 							{overlayTitle}
 						</h1>
 					)}
-					{overlaySubtitle && (
+					{(overlaySubtitle || hitokotoApi) && (
 						<h2 class="banner-subtitle text-xl lg:text-3xl text-white/90 drop-shadow-md">
 							<span class="inline-block min-h-[1.2em]">
-								{typewriter && Array.isArray(overlaySubtitle) ? (
+								{hitokotoApi || (typewriter && Array.isArray(overlaySubtitle)) ? (
 									<TypewriterText
-										text={overlaySubtitle}
-										speed={siteConfig.banner.homeText?.typewriter?.speed}
+										text={overlaySubtitle ?? ""}
+										hitokotoApi={hitokotoApi}
+										speed={typewriter ? siteConfig.banner.homeText?.typewriter?.speed : 0}
 										deleteSpeed={siteConfig.banner.homeText?.typewriter?.deleteSpeed}
 										pauseTime={siteConfig.banner.homeText?.typewriter?.pauseTime}
 									/>

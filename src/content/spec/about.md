@@ -5,6 +5,9 @@
 
 ### 🎨 一名默默无闻的高中电教委员
 - 对智教联盟没有任何贡献。嗯，是这样。*（我太菜了）*
+
+## 💻 我的设备（[查看全部](/devices/)）
+
 ### 🔍 充电头爱好者
 - **纯兴趣爱好** - 一时买头一时爽，一看钱包火葬场
 - **充电宝设备** 
@@ -46,7 +49,3 @@
 - **GitHub Cards** - Embed repository cards with `::github{repo="user/repo"}`
 - **Syntax Highlighting** - Advanced code highlighting with line numbers
 - **Copy Code Buttons** - Easy code copying functionality
-
----
-
-*Built with ❤️ using Astro and inspired by modern web design principles.*

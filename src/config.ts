@@ -23,6 +23,8 @@ import { LinkPreset } from "./types/config";
 // 定义站点语言
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 const SITE_TIMEZONE = 8; //设置你的网站时区 from -12 to 12 default in UTC+8
+const SITE_ICON = "/favicon/wheat.svg";
+
 export const siteConfig: SiteConfig = {
 	title: "Rain.Wheat",
 	subtitle: "One website",
@@ -56,10 +58,8 @@ export const siteConfig: SiteConfig = {
 		mode: "text-icon",
 		// 顶栏标题文本
 		text: "小麦子",
-		// 顶栏标题图标路径，默认使用 public/assets/home/home.webp
-		icon: "assets/home/home.webp",
-		// 网站Logo图片路径
-		logo: "assets/home/default-logo.webp",
+		icon: SITE_ICON,
+		logo: SITE_ICON,
 	},
 
 	// 页面自动缩放配置
@@ -157,7 +157,7 @@ export const siteConfig: SiteConfig = {
 				"https://rainimg.236668.xyz/file/imgbanner/1777748763574_151.webp",
 			], // 桌面横幅图片
 			mobile: [
-				"https://cfimgbed-cncdn.236668.xyz/file/1772041474495.webp",
+				"https://imgcdn.236668.xyz/file/1772041474495.webp",
 				"https://rainimg.236668.xyz/file/1777749747897_050.webp",
 				"https://rainimg.236668.xyz/file/1777749742752_019.webp",
 				"https://rainimg.236668.xyz/file/1777749740618_004.webp",
@@ -191,13 +191,8 @@ export const siteConfig: SiteConfig = {
 			enable: true, // 在主页显示自定义文本
 			title: "小麦君の小屋", // 主页横幅主标题
 
-			subtitle: [
-				"愿此行，终抵群星",
-				"欲买桂花同载酒，终不似，少年游",
-				"逸一时，误一世，逸久逸久罢已凌",
-				"原神，启动！",
-				"生命因何而沉睡，因为总有一天，我们会从梦中醒来",
-			],
+			hitokotoApi: "https://hitokotov1.api.236668.xyz/?max_length=30", // SEN API 一言
+			subtitle: "愿此行，终抵群星", // 未启用一言或首次请求失败时显示
 			typewriter: {
 				enable: true, // 启用副标题打字机效果
 
@@ -228,14 +223,7 @@ export const siteConfig: SiteConfig = {
 	},
 	showCoverInContent: true, // 在文章内容页显示文章封面
 	generateOgImages: false, // 启用生成OpenGraph图片功能,注意开启后要渲染很长时间，不建议本地调试的时候开启
-	favicon: [
-		// 留空以使用默认 favicon
-		// {
-		//   src: '/favicon/icon.png',    // 图标文件路径
-		//   theme: 'light',              // 可选，指定主题 'light' | 'dark'
-		//   sizes: '32x32',              // 可选，图标大小
-		// }
-	],
+	favicon: [{ src: SITE_ICON, sizes: "any" }],
 
 	// 字体配置
 	font: {
@@ -352,31 +340,6 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Archive,
 		// 支持自定义导航栏链接，支持多级菜单
 		{
-			name: "搜索",
-			url: "/links/",
-			icon: "material-symbols:link",
-			children: [
-				{
-					name: "GitHub",
-					url: "https://github.com/LyraVoid/Mizuki",
-					external: true,
-					icon: "fa7-brands:github",
-				},
-				{
-					name: "Bilibili",
-					url: "https://space.bilibili.com/701864046",
-					external: true,
-					icon: "fa7-brands:bilibili",
-				},
-				{
-					name: "Gitee",
-					url: "https://gitee.com/matsuzakayuki/Mizuki",
-					external: true,
-					icon: "mdi:git",
-				},
-			],
-		},
-		{
 			name: "My",
 			url: "/content/",
 			icon: "material-symbols:person",
@@ -421,34 +384,12 @@ export const navBarConfig: NavBarConfig = {
 				},
 			],
 		},
-		{
-			name: "Others",
-			url: "#",
-			icon: "material-symbols:more-horiz",
-			children: [
-				{
-					name: "Projects",
-					url: "/projects/",
-					icon: "material-symbols:work",
-				},
-				{
-					name: "Skills",
-					url: "/skills/",
-					icon: "material-symbols:psychology",
-				},
-				{
-					name: "Timeline",
-					url: "/timeline/",
-					icon: "material-symbols:timeline",
-				},
-			],
-		},
 	],
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/avatar.webp", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
-	name: "Rain.Wheat",
+	avatar: "https://q1.qlogo.cn/g?b=qq&nk=3592929414&s=640", // QQ 头像直链
+	name: "Rain雨燕",
 	bio: "愿此行，终抵群星",
 	typewriter: {
 		enable: true, // 启用个人简介打字机效果
@@ -466,9 +407,9 @@ export const profileConfig: ProfileConfig = {
 			url: "https://github.com/Rain-YYC",
 		},
 		{
-			name: "Discord",
-			icon: "fa7-brands:discord",
-			url: "",
+			name: "抖音",
+			icon: "fa7-brands:tiktok",
+			url: "https://www.douyin.com/user/MS4wLjABAAAARll-T20KXsTcXTygXYUFNvRfd2E3lNO__Y-Zatno3wlINlUoulK3I5lr7cdfrGqg",
 		},
 	],
 };
@@ -544,11 +485,12 @@ export const shareConfig: ShareConfig = {
 
 export const announcementConfig: AnnouncementConfig = {
 	title: "", // 公告标题，填空使用i18n字符串Key.announcement
-	content: "散啦散啦，嘛都莫有", // 公告内容
+	content:
+		"我在 B 站开箱硬件、测快充，在抖音晒星轨和日常。上学时更新慢，得空就来写两笔！",
 	closable: true, // 允许用户关闭公告
 	link: {
 		enable: true, // 启用链接
-		text: "深入", // 链接文本
+		text: "关于我", // 链接文本
 		url: "/about/", // 链接 URL
 		external: false, // 内部链接
 	},
@@ -601,13 +543,6 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			class: "onload-animation",
 			// 动画延迟时间
 			animationDelay: 50,
-		},
-		{
-			// 组件类型：侧栏音乐组件
-			type: "music-sidebar",
-			position: "sticky",
-			class: "onload-animation",
-			animationDelay: 100,
 		},
 		{
 			// 组件类型：分类组件
@@ -674,14 +609,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 	// 侧栏组件布局配置
 	components: {
 		left: ["profile", "announcement", "tags", "card-toc"],
-		right: ["site-stats", "calendar", "categories", "music-sidebar"],
-		drawer: [
-			"profile",
-			"announcement",
-			"music-sidebar",
-			"categories",
-			"tags",
-		],
+		right: ["site-stats", "calendar", "categories"],
+		drawer: ["profile", "announcement", "categories", "tags"],
 	},
 
 	// 默认动画配置

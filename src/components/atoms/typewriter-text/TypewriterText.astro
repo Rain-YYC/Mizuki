@@ -1,167 +1,130 @@
 ---
-export interface Props {
-	text: string | string[];
-	speed?: number;
-	deleteSpeed?: number;
-	pauseTime?: number;
-	class?: string;
-}
+import type { TypewriterTextProps } from "./types";
+
+export type Props = TypewriterTextProps;
 
 const {
 	text,
+	hitokotoApi,
 	speed = 100,
 	deleteSpeed = 50,
 	pauseTime = 2000,
 	class: className = "",
 } = Astro.props;
-const textData = Array.isArray(text) ? JSON.stringify(text) : text;
+const texts = Array.isArray(text) ? text : [text];
 ---
 
-<span
+<mizuki-typewriter
 	class={`typewriter ${className}`}
-	data-text={textData}
+	data-text={JSON.stringify(texts)}
+	data-hitokoto-api={hitokotoApi}
 	data-speed={speed}
 	data-delete-speed={deleteSpeed}
-	data-pause-time={pauseTime}></span>
+	data-pause-time={pauseTime}></mizuki-typewriter>
 
 <script>
-	class TypewriterEffect {
-		private element: HTMLElement;
-		private texts: string[];
-		private currentTextIndex = 0;
-		private speed: number;
-		private deleteSpeed: number;
-		private pauseTime: number;
-		private currentIndex = 0;
-		private isDeleting = false;
-		private timeoutId: number | null = null;
-
-		constructor(element: HTMLElement) {
-			this.element = element;
-			const textData = element.dataset.text || "";
-
-			// 尝试解析为 JSON 数组，如果失败则作为单个字符串处理
-			try {
-				const parsed = JSON.parse(textData);
-				this.texts = Array.isArray(parsed) ? parsed : [textData];
-			} catch {
-				this.texts = [textData];
-			}
-
-			this.speed = parseInt(element.dataset.speed || "100");
-			this.deleteSpeed = parseInt(element.dataset.deleteSpeed || "50");
-			this.pauseTime = parseInt(element.dataset.pauseTime || "2000");
-
-			// 如果有多条文本且未启用打字机效果，随机显示一条
-			if (this.texts.length > 1 && !this.isTypewriterEnabled()) {
-				this.showRandomText();
-			} else {
-				this.start();
-			}
+	async function fetchHitokoto(url: string, signal: AbortSignal) {
+		try {
+			const response = await fetch(url, { signal, cache: "no-store" });
+			if (!response.ok) return;
+			const { hitokoto } = await response.json();
+			if (typeof hitokoto === "string") return hitokoto.trim();
+		} catch {
+			// 超时、断网或返回格式异常时沿用上一句，首屏使用本地副标题。
 		}
+	}
 
-		private isTypewriterEnabled(): boolean {
-			// 检查是否有打字机相关的数据属性
-			return (
-				this.element.dataset.speed !== undefined ||
-				this.element.dataset.deleteSpeed !== undefined ||
-				this.element.dataset.pauseTime !== undefined
-			);
-		}
+	class TypewriterText extends HTMLElement {
+		private texts: string[] = [];
+		private index = 0;
+		private target = "";
+		private timer?: number;
+		private request?: AbortController;
+		private observer?: IntersectionObserver;
+		private inView = false;
 
-		private showRandomText() {
-			const randomIndex = Math.floor(Math.random() * this.texts.length);
-			this.element.textContent = this.texts[randomIndex];
-		}
-
-		private start() {
-			if (this.texts.length === 0) {
+		connectedCallback() {
+			this.texts = JSON.parse(this.dataset.text || "[]");
+			if (!this.dataset.hitokotoApi) {
+				this.next();
 				return;
 			}
-			this.type();
+
+			// Swup 切换页面时会隐藏而不是移除横幅，只在可见时请求一言。
+			this.observer = new IntersectionObserver(([entry]) => {
+				this.inView = entry.isIntersecting;
+				this.syncVisibility();
+			});
+			this.observer.observe(this);
+			document.addEventListener("visibilitychange", this.syncVisibility);
 		}
 
-		private getCurrentText(): string {
-			return this.texts[this.currentTextIndex] || "";
+		disconnectedCallback() {
+			this.stop();
+			this.observer?.disconnect();
+			document.removeEventListener("visibilitychange", this.syncVisibility);
 		}
 
-		private type() {
-			const currentText = this.getCurrentText();
+		private stop() {
+			window.clearTimeout(this.timer);
+			this.request?.abort();
+			this.request = undefined;
+		}
 
-			if (this.isDeleting) {
-				// 删除字符
-				if (this.currentIndex > 0) {
-					this.currentIndex--;
-					this.element.textContent = currentText.substring(
-						0,
-						this.currentIndex,
-					);
-					this.timeoutId = window.setTimeout(
-						() => this.type(),
-						this.deleteSpeed,
-					);
-				} else {
-					// 删除完成，切换到下一条文本
-					this.isDeleting = false;
-					this.currentTextIndex =
-						(this.currentTextIndex + 1) % this.texts.length;
-					this.timeoutId = window.setTimeout(
-						() => this.type(),
-						this.speed,
-					);
-				}
+		private syncVisibility = () => {
+			this.stop();
+			if (!this.inView || document.hidden) return;
+			if (this.target) this.render();
+			else this.next();
+		};
+
+		private async next() {
+			const api = this.dataset.hitokotoApi;
+			if (api) {
+				const request = new AbortController();
+				this.request = request;
+				const timeout = window.setTimeout(() => request.abort(), 4000);
+				const quote = await fetchHitokoto(api, request.signal);
+				window.clearTimeout(timeout);
+				if (this.request !== request) return;
+				this.request = undefined;
+				this.target = quote || this.target || this.texts[0] || "";
 			} else {
-				// 添加字符
-				if (this.currentIndex < currentText.length) {
-					this.currentIndex++;
-					this.element.textContent = currentText.substring(
-						0,
-						this.currentIndex,
-					);
-					this.timeoutId = window.setTimeout(
-						() => this.type(),
-						this.speed,
-					);
-				} else {
-					// 打字完成，暂停后开始删除（如果有多条文本）
-					if (this.texts.length > 1) {
-						this.isDeleting = true;
-						this.timeoutId = window.setTimeout(
-							() => this.type(),
-							this.pauseTime,
-						);
-					} else {
-						// 如果只有一条文本，保持显示不删除，但确保元素有内容
-						if (this.texts.length === 1 && this.texts[0] === "") {
-							this.element.innerHTML = "&nbsp;"; // 使用不间断空格保持布局
-						}
-					}
-				}
+				if (!this.texts.length) return;
+				this.target = this.texts[this.index];
+				this.index = (this.index + 1) % this.texts.length;
 			}
+			this.render();
 		}
 
-		public destroy() {
-			if (this.timeoutId) {
-				clearTimeout(this.timeoutId);
+		private render() {
+			const current = this.textContent || "";
+			const speed = Number(this.dataset.speed);
+			if (speed > 0 && current !== this.target) {
+				const deleting = !this.target.startsWith(current);
+				const chars = Array.from(deleting ? current : this.target);
+				const end = deleting ? -1 : Array.from(current).length + 1;
+				this.textContent = chars.slice(0, end).join("");
+				this.timer = window.setTimeout(
+					() => this.render(),
+					deleting ? Number(this.dataset.deleteSpeed) : speed,
+				);
+				return;
+			}
+
+			this.textContent = this.target;
+			if (this.dataset.hitokotoApi || this.texts.length > 1) {
+				this.timer = window.setTimeout(
+					() => this.next(),
+					Number(this.dataset.pauseTime),
+				);
 			}
 		}
 	}
 
-	// 初始化所有打字机效果
-	document.addEventListener("DOMContentLoaded", () => {
-		const typewriterElements = document.querySelectorAll(".typewriter");
-		typewriterElements.forEach((element) => {
-			new TypewriterEffect(element as HTMLElement);
-		});
-	});
-
-	// 支持页面切换时重新初始化
-	document.addEventListener("swup:contentReplaced", () => {
-		const typewriterElements = document.querySelectorAll(".typewriter");
-		typewriterElements.forEach((element) => {
-			new TypewriterEffect(element as HTMLElement);
-		});
-	});
+	if (!customElements.get("mizuki-typewriter")) {
+		customElements.define("mizuki-typewriter", TypewriterText);
+	}
 </script>
 
 <style>

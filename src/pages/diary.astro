@@ -5,7 +5,7 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
 
 import { siteConfig } from "../config";
-import { getAllTags, getDiaryList } from "../data/diary";
+import { getDiaryList } from "../data/diary";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
@@ -14,7 +14,7 @@ if (!siteConfig.featurePages.diary) {
 }
 
 const moments = getDiaryList();
-const allTags = getAllTags();
+const videoCount = moments.filter((item) => item.video).length;
 
 const filterTabs = [
 	{
@@ -23,11 +23,18 @@ const filterTabs = [
 		icon: "material-symbols:apps",
 		count: moments.length,
 	},
-	...allTags.map((tag) => ({
-		value: tag,
-		label: tag,
-		count: moments.filter((m) => m.tags && m.tags.includes(tag)).length,
-	})),
+	{
+		value: "video",
+		label: "视频",
+		icon: "material-symbols:movie-outline",
+		count: videoCount,
+	},
+	{
+		value: "note",
+		label: "图文",
+		icon: "material-symbols:photo-library-outline-rounded",
+		count: moments.length - videoCount,
+	},
 ];
 
 const minutesAgo = i18n(I18nKey.diaryMinutesAgo);
@@ -91,19 +98,18 @@ const subtitle = i18n(I18nKey.diarySubtitle);
 			<!-- Content -->
 			<div class="px-6 sm:px-9 pt-2 pb-6">
 				{
-					moments.length > 0 && allTags.length > 0 && (
-						<div class="mb-8">
-							<FilterTabs tabs={filterTabs} dataAttr="tags" />
+					moments.length > 0 && (
+						<div id="diary-filters" class="mb-8">
+							<FilterTabs tabs={filterTabs} dataAttr="format" />
 						</div>
 					)
 				}
 
 				<div id="diary-list" class="space-y-4">
 					{
-						moments.map((moment, index) => (
+						moments.map((moment) => (
 							<MomentCard
 								moment={moment}
-								index={index}
 								minutesAgo={minutesAgo}
 								hoursAgo={hoursAgo}
 								daysAgo={daysAgo}
@@ -111,6 +117,30 @@ const subtitle = i18n(I18nKey.diarySubtitle);
 						))
 					}
 				</div>
+
+				<script is:inline>
+					// 隐藏卡片并不会停止跨域播放器；切到图文时卸载，切回后再懒加载。
+					document
+						.getElementById("diary-filters")
+						?.addEventListener("click", (event) => {
+							const tab = event.target.closest(
+								"[data-filter-value]",
+							);
+							if (!tab) return;
+							for (const player of document.querySelectorAll(
+								"#diary-list iframe",
+							)) {
+								if (tab.dataset.filterValue === "note") {
+									if (!player.hasAttribute("src")) continue;
+									player.dataset.playerUrl = player.src;
+									player.removeAttribute("src");
+								} else if (player.dataset.playerUrl) {
+									player.src = player.dataset.playerUrl;
+									delete player.dataset.playerUrl;
+								}
+							}
+						});
+				</script>
 
 				<div id="no-results" class="hidden text-center py-16">
 					<Icon

@@ -163,6 +163,7 @@ export interface SiteConfig {
 		homeText?: {
 			enable: boolean; // 是否在首页显示自定义文字
 			title?: string; // 主标题
+			hitokotoApi?: string; // 一言接口地址，留空使用本地副标题
 			subtitle?: string | string[]; // 副标题，支持单个字符串或字符串数组
 			typewriter?: {
 				enable: boolean; // 是否启用打字机效果
